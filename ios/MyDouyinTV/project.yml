@@ -1,0 +1,58 @@
+name: MyDouyinTV
+options:
+  bundleIdPrefix: dev.margbug
+  deploymentTarget:
+    iOS: "16.0"
+  groupSortPosition: top
+  createIntermediateGroups: true
+
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: dev.margbug.mydouyin.tv
+    MARKETING_VERSION: 0.2.94
+    CURRENT_PROJECT_VERSION: 294
+    SWIFT_VERSION: 5.9
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CLANG_ENABLE_MODULES: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  MyDouyinTV:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        LIBRARY_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/build"
+        HEADER_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/build"
+        OTHER_LDFLAGS:
+          - "-lmydouyin_core"
+          - "-framework"
+          - "AVFoundation"
+          - "-framework"
+          - "AVKit"
+        CODE_SIGN_STYLE: Automatic
+      configurations:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          GCC_OPTIMIZATION_LEVEL: "0"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+schemes:
+  MyDouyinTV:
+    build:
+      targets:
+        MyDouyinTV: all
+    run:
+      config: Debug
+    archive:
+      config: Release
