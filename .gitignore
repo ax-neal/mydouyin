@@ -5,3 +5,19 @@ build.noindex/
 .wrangler/
 .DS_Store
 /douyin
+
+# iOS build artifacts
+ios/MyDouyinTV/build/
+ios/MyDouyinTV/MyDouyinTV.xcodeproj/
+ios/MyDouyinTV/build/DerivedData/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM
+.swiftpm/
+.build/
+
+# Local proxy / signing config
+keystore.properties
+local.properties
