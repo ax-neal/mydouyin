@@ -4,8 +4,11 @@
 #   A Codemagic workflow that builds the iOS app of ax-neal/mydouyin on a
 #   Codemagic macOS runner and produces an UNSIGNED .ipa for download.
 #   No publishing, no App Store, no Apple ID needed.
-#   It runs the repo's own script ios/build-ios-app.sh unchanged:
-#     Go core (device + simulator) -> xcodegen -> xcodebuild
+#   It runs the repo's own script ios/build-ios-app.sh with
+#   SKIP_SIMULATOR=1 (device-only Go core; the simulator core fails on
+#   Xcode's iOS 27.2 SDK when targeting iOS 16.0, and a device IPA does
+#   not need it):
+#     Go core (device only) -> xcodegen -> xcodebuild
 #     CODE_SIGNING_ALLOWED=NO -> unsigned .app -> zipped as Payload/*.app
 #
 # How to use:
@@ -50,9 +53,9 @@ workflows:
           go version
           xcodegen --version
           xcodebuild -version
-      - name: Build unsigned .app (repo's own script)
+      - name: Build unsigned .app (repo's own script, device only)
         script: |
-          bash ios/build-ios-app.sh
+          SKIP_SIMULATOR=1 bash ios/build-ios-app.sh
       - name: Package into unsigned .ipa
         script: |
           APP="ios/MyDouyinTV/build/DerivedData/Build/Products/Release-iphoneos/MyDouyinTV.app"

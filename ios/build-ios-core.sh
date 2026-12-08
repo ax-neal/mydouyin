@@ -30,14 +30,18 @@ build() {
 }
 
 build iphoneos         arm64 device
-build iphonesimulator  arm64 sim_arm64
-build iphonesimulator  amd64 sim_x64
+if [[ "${SKIP_SIMULATOR:-0}" != "1" ]]; then
+  build iphonesimulator  arm64 sim_arm64
+  build iphonesimulator  amd64 sim_x64
 
-echo "==> simulator universal library"
-lipo -create \
-  "$OUT/libmydouyin_core_sim_arm64.a" \
-  "$OUT/libmydouyin_core_sim_x64.a" \
-  -output "$OUT/libmydouyin_core_sim.a"
+  echo "==> simulator universal library"
+  lipo -create \
+    "$OUT/libmydouyin_core_sim_arm64.a" \
+    "$OUT/libmydouyin_core_sim_x64.a" \
+    -output "$OUT/libmydouyin_core_sim.a"
+else
+  echo "==> skipping simulator core (SKIP_SIMULATOR=1, device-only IPA build)"
+fi
 
 # Default library for a local device build.
 cp "$OUT/libmydouyin_core_device.a" "$OUT/libmydouyin_core.a"
