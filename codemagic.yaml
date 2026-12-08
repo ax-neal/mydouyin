@@ -1,9 +1,65 @@
+# MyDouyin — unsigned iOS IPA via Codemagic (DRAFT, 2026-12-08)
+#
+# What this is:
+#   A Codemagic workflow that builds the iOS app of ax-neal/mydouyin on a
+#   Codemagic macOS runner and produces an UNSIGNED .ipa for download.
+#   No publishing, no App Store, no Apple ID needed.
+#   It runs the repo's own script ios/build-ios-app.sh unchanged:
+#     Go core (device + simulator) -> xcodegen -> xcodebuild
+#     CODE_SIGNING_ALLOWED=NO -> unsigned .app -> zipped as Payload/*.app
+#
+# How to use:
+#   1. Sign up at codemagic.io (free personal plan: 500 macOS M2 minutes/month)
+#   2. Add application -> connect GitHub -> pick ax-neal/mydouyin -> iOS App
+#   3. Copy this file into the repo as codemagic.yaml (repo root), commit + push
+#   4. In Codemagic, scan for the configuration file, then Start new build
+#      -> branch main -> workflow "MyDouyin iOS (unsigned)"
+#   5. Download MyDouyinTV-unsigned.ipa from the build's Artifacts.
+#   The .ipa is unsigned: install it with a sideload tool (e.g. SideStore,
+#   AltStore, or xtool install) which signs it with a free Apple ID.
+#   No triggering section on purpose: manual builds only, no build on push.
+#
+# Cost note:
+#   Free personal plan: 500 macOS M2 minutes/month, reset on the 1st.
+#   One build is roughly 10-20 minutes. Beyond 500 min: $0.095/min (M2).
+#
+# Sources checked 2026-12-08:
+#   - Codemagic docs: native iOS app via codemagic.yaml, unsigned build
+#     with CODE_SIGNING_ALLOWED=NO, instance_type mac_mini_m2, xcode: latest
+#   - Blazify iOS precedent (XcodeGen + Codemagic -> unsigned .ipa):
+#     github.com/rajendra7169/blazify-ios (codemagic.yaml)
+#   - ~/workspace/mydouyin-xtool/ADAPTATION-NOTES.md
+#   - ios/build-ios-app.sh, ios/build-ios-core.sh, go.mod (go 1.27.3),
+#     ios/MyDouyinTV/project.yml (bundle id dev.margbug.mydouyin.tv, iOS 16.0)
+
 workflows:
-
-    sample-workflow:
-
-        name: Codemagic Sample Workflow
-
-        max_build_duration: 120
-
-        instance_type: mac_mini_m2
+  ios-unsigned:
+    name: MyDouyin iOS (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    cache:
+      cache_paths:
+        - ~/go/pkg/mod
+        - ~/.cache/go-build
+    scripts:
+      - name: Install Go and XcodeGen
+        script: |
+          brew install go xcodegen
+          go version
+          xcodegen --version
+          xcodebuild -version
+      - name: Build unsigned .app (repo's own script)
+        script: |
+          bash ios/build-ios-app.sh
+      - name: Package into unsigned .ipa
+        script: |
+          APP="ios/MyDouyinTV/build/DerivedData/Build/Products/Release-iphoneos/MyDouyinTV.app"
+          test -d "$APP" || { echo "MyDouyinTV.app not found at $APP" >&2; exit 1; }
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r "$CM_BUILD_DIR/MyDouyinTV-unsigned.ipa" Payload
+          ls -lh MyDouyinTV-unsigned.ipa
+    artifacts:
+      - MyDouyinTV-unsigned.ipa
