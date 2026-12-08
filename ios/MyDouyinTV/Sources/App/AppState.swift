@@ -343,7 +343,7 @@ public final class AppState: ObservableObject {
 
     private func consumeEvents(client: CoreClient) async {
         guard let endpoint = self.endpoint,
-              let base = URL(string: endpoint.apiBaseUrl.trimmedSlash()),
+              let base = URL(string: endpoint.apiBaseUrl.trimmedSlash),
               let wsURL = URL(string: "ws://\(base.host ?? "127.0.0.1"):\(base.port ?? 0)/api/v1/events") else { return }
         var request = URLRequest(url: wsURL)
         request.setValue("Bearer \(endpoint.token)", forHTTPHeaderField: "Authorization")

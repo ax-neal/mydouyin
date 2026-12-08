@@ -223,9 +223,9 @@ final class PlayerController: ObservableObject {
     }
 
     func selectSubtitle(_ track: SubtitleTrack) {
-        guard let player, let group = player.currentItem?.asset.group(withMediaType: .legible),
+        guard let player, let group = player.currentItem?.asset.mediaSelectionGroup(forMediaCharacteristic: .legible),
               let option = group.options.first(where: { $0.displayName?.contains(track.label) == true }) else { return }
-        player.currentItem?.selectMediaOption(option, in: group)
+        player.currentItem?.select(option, in: group)
     }
 
     func startDanmaku(client: CoreClient?) async {

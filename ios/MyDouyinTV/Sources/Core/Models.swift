@@ -391,7 +391,7 @@ public struct LiveChannel: Codable, Identifiable, Sendable {
     public var id: String, name: String, logo: String = "", urls: [String] = [], group: String = ""
 }
 
-public struct LiveGroup: Codable, Identifiable, Sendable { public var name: String, channels: [LiveChannel] = [] }
+public struct LiveGroup: Codable, Identifiable, Sendable { public var name: String, channels: [LiveChannel] = []; public var id: String { name } }
 public struct LiveGroups: Codable, Sendable { public var groups: [LiveGroup] = [] }
 
 public struct AuthModeStatus: Codable, Sendable {
@@ -500,109 +500,3 @@ public struct CoreEndpoint: Codable, Sendable {
     }
 }
 
-// MARK: - Public memberwise initializers
-// Swift synthesises memberwise initializers at internal access for public structs,
-// so UI/App targets need explicit public inits for the types they construct.
-
-public extension MediaCard {
-    init(source: Mode, id: String, title: String = "", subtitle: String = "", author: String = "", authorId: String = "",
-         cover: String = "", coverFormat: CoverFormat = .auto, aspect: Aspect = .landscape, badge: String = "",
-         score: String = "", durationSec: Int = 0, progressSec: Int = 0, episode: Int = 0, totalEpisodes: Int = 0,
-         ref: Int64 = 0, isLive: Bool = false, isVertical: Bool = false, watchedAt: String? = nil,
-         extra: [String: AnyCodable] = [:]) {
-        self.source = source
-        self.id = id
-        self.title = title
-        self.subtitle = subtitle
-        self.author = author
-        self.authorId = authorId
-        self.cover = cover
-        self.coverFormat = coverFormat
-        self.aspect = aspect
-        self.badge = badge
-        self.score = score
-        self.durationSec = durationSec
-        self.progressSec = progressSec
-        self.episode = episode
-        self.totalEpisodes = totalEpisodes
-        self.ref = ref
-        self.isLive = isLive
-        self.isVertical = isVertical
-        self.watchedAt = watchedAt
-        self.extra = extra
-    }
-}
-
-public extension PlayRequest {
-    init(source: Mode, id: String, routeId: String = "", episodeIndex: Int = 0, episodeId: String = "",
-         quality: String = "", extra: [String: AnyCodable] = [:]) {
-        self.source = source
-        self.id = id
-        self.routeId = routeId
-        self.episodeIndex = episodeIndex
-        self.episodeId = episodeId
-        self.quality = quality
-        self.extra = extra
-    }
-}
-
-public extension InteractRequest {
-    init(source: Mode, id: String, action: InteractAction, on: Bool = true, authorId: String = "") {
-        self.source = source
-        self.id = id
-        self.action = action
-        self.on = on
-        self.authorId = authorId
-    }
-}
-
-public extension ProgressReport {
-    init(sessionId: String, source: Mode, id: String, episodeIndex: Int = 0, ref: Int64 = 0,
-         positionSec: Int, durationSec: Int, finished: Bool = false, card: MediaCard) {
-        self.sessionId = sessionId
-        self.source = source
-        self.id = id
-        self.episodeIndex = episodeIndex
-        self.ref = ref
-        self.positionSec = positionSec
-        self.durationSec = durationSec
-        self.finished = finished
-        self.card = card
-    }
-}
-
-public extension PairRequest {
-    init(host: String, port: Int, code: String) {
-        self.host = host
-        self.port = port
-        self.code = code
-    }
-}
-
-public extension TvSettings {
-    init(theme: String = "dark", oledPureBlack: Bool = false, proxyUrl: String = "", skipLive: Bool = false,
-         autoplayNext: Bool = true, danmaku: Bool = true, danmakuDensity: Float = 0.6,
-         danmakuSize: Float = 1.0, danmakuOpacity: Float = 0.85, danmakuArea: Float = 0.35,
-         danmakuBlock: [String] = [], subtitles: Bool = true, subtitleBilingual: Bool = true,
-         subtitleSize: Float = 1.0, skipIntroOutro: Bool = true, tiktokRegion: String = "US",
-         defaultMode: Mode = .tvbox, preferredQuality: String = "") {
-        self.theme = theme
-        self.oledPureBlack = oledPureBlack
-        self.proxyUrl = proxyUrl
-        self.skipLive = skipLive
-        self.autoplayNext = autoplayNext
-        self.danmaku = danmaku
-        self.danmakuDensity = danmakuDensity
-        self.danmakuSize = danmakuSize
-        self.danmakuOpacity = danmakuOpacity
-        self.danmakuArea = danmakuArea
-        self.danmakuBlock = danmakuBlock
-        self.subtitles = subtitles
-        self.subtitleBilingual = subtitleBilingual
-        self.subtitleSize = subtitleSize
-        self.skipIntroOutro = skipIntroOutro
-        self.tiktokRegion = tiktokRegion
-        self.defaultMode = defaultMode
-        self.preferredQuality = preferredQuality
-    }
-}
